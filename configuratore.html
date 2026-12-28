@@ -45,7 +45,7 @@ input[type=range]{padding:0}
 .app{--p:#14532d;--a:#f59e0b;--bg:#fffaf0;--tx:#1c1917;--rad:18px;
  background:var(--bg);color:var(--tx);border-radius:26px;border:1px solid var(--line);overflow:hidden;box-shadow:0 24px 50px rgba(16,24,40,.14);transition:background .25s,color .25s}
 .app-hero{background:linear-gradient(135deg,var(--p),color-mix(in srgb,var(--p) 55%,#000));color:#fff;padding:26px;transition:background .25s}
-.app-logo{width:58px;height:58px;border-radius:var(--rad);background:var(--a);color:#111;display:grid;place-items:center;font-size:26px;font-weight:900;margin-bottom:12px}
+.app-logo img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.app-logo{overflow:hidden;width:58px;height:58px;border-radius:var(--rad);background:var(--a);color:#111;display:grid;place-items:center;font-size:26px;font-weight:900;margin-bottom:12px}
 .app-name{font-size:clamp(26px,3.4vw,38px);font-weight:900;letter-spacing:-.02em;margin:0}
 .app-slogan{opacity:.92;margin:6px 0 0;line-height:1.45}
 .app-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -83,7 +83,7 @@ footer{max-width:1440px;margin:auto;padding:0 20px 28px;color:var(--muted);font-
 <body>
 <header><div class="hwrap">
 <div>
-<span class="badge">Anteprima configuratore — non ancora pubblicato</span>
+<span class="badge">Configuratore ufficiale Dino Italiano</span>
 <h1>Configura la tua app, guardala cambiare in diretta</h1>
 <p class="sub">Non è un modulo di carta: modifichi colori, menu, tavoli e orari qui a sinistra e l’app del tuo ristorante si trasforma subito davanti a te. Quando ti piace il risultato, invii la configurazione finale e il team Dino Italiano costruisce la tua versione completa esattamente così.</p>
 </div>
@@ -98,7 +98,7 @@ footer{max-width:1440px;margin:auto;padding:0 20px 28px;color:var(--muted);font-
 <div class="full"><label>Nome ristorante *</label><input id="name" value="Trattoria Bella Vista" required></div>
 <div class="full"><label>Slogan</label><input id="slogan" value="Prenota il tavolo e ordina in anticipo: i piatti saranno pronti al tuo arrivo."></div>
 <div><label>Città</label><input id="city" value="Canelli"></div>
-<div><label>Lettera / logo</label><input id="logo" value="B" maxlength="2"></div>
+<div><label>Lettera / logo</label><input id="logo" value="B" maxlength="2"><label>Logo immagine (PNG/JPG/WebP, max 1 MB)</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
 <div><label>Referente *</label><input id="contact" placeholder="Nome e cognome" required></div>
 <div><label>Email *</label><input id="email" type="email" placeholder="nome@ristorante.it" required></div>
 <div><label>Telefono</label><input id="phone" placeholder="+39 ..."></div>
@@ -122,7 +122,7 @@ footer{max-width:1440px;margin:auto;padding:0 20px 28px;color:var(--muted);font-
 <div><label>Sfondo app</label><input type="color" id="cBg" value="#fffaf0"></div>
 <div><label>Colore testo</label><input type="color" id="cText" value="#1c1917"></div>
 <div class="full"><label>Angoli (stile): <span id="radVal">18</span>px</label><input type="range" id="radius" min="0" max="30" value="18"></div>
-<div><label>Lingue app</label><input id="langs" value="Italiano"></div>
+<div><label>Lingue app</label><select id="langs"><option>Italiano</option><option>Italiano + العربية</option><option>العربية</option><option>Italiano + English</option></select></div>
 <div><label>Stile</label><select id="style"><option>Elegante</option><option>Moderno</option><option>Tradizionale</option><option>Minimal</option><option>Colorato</option></select></div>
 </div></section>
 
@@ -207,14 +207,14 @@ footer{max-width:1440px;margin:auto;padding:0 20px 28px;color:var(--muted);font-
 </div>
 <div class="view" id="view-ristoratore">
 <div class="card"><div class="row"><b>Nuova richiesta · DIN-482913</b><span class="pill wait">In attesa</span></div>
-<p>Cliente: Mario Rossi · +39 333 000 0000<br>4 persone · Tavolo T2 · Arrivo 20:00<br><span id="pOwnerDish"></span><br>Allergie: glutine (1 persona)</p>
+<p>Cliente: Mario Rossi · +39 333 000 0000<br><span id="pOwnerSample"></span><br><span id="pOwnerDish"></span><br><span id="pOwnerAllergy"></span></p>
 <button class="cta" type="button" style="margin-top:6px">Accetta e invia in cucina</button></div>
 <div class="card"><div class="row"><b>DIN-482870</b><span class="pill ok">Confermata</span></div>
 <p>2 persone · Tavolo T1 · Arrivo 19:30</p></div>
 </div>
 <div class="view" id="view-cucina">
 <div class="card"><div class="row"><b>Ordine · DIN-482913</b><span class="pill kitchen">Da preparare per le 20:00</span></div>
-<p>Tavolo T2 · 4 persone<br><span id="pKitchenDish"></span><br>⚠️ Allergie: glutine (1 persona)</p></div>
+<p><span id="pKitchenSample"></span><br><span id="pKitchenDish"></span><br>⚠️ <span id="pOwnerAllergy"></span></p></div>
 <p class="lock">🔒 La cucina vede ordine, tavolo, persone, orario e allergie — mai nome e telefono del cliente.</p>
 </div>
 </div></div>
@@ -228,8 +228,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let dishes=[
  {cat:'Primi',name:'Pasta al pomodoro',price:'12',allergen:'glutine',star:false},
  {cat:'Primi',name:'Risotto ai funghi',price:'15',allergen:'latte',star:true},
- {cat:'Secondi',name:'Pollo alla griglia',price:'16',allergen:'',star:false},
- {cat:'Secondi',name:'Tagliata di manzo',price:'22',allergen:'',star:true},
+ {cat:'Secondi',name:'Pollo alla griglia',price:'16',allergen:'nessuno',star:false},
+ {cat:'Secondi',name:'Tagliata di manzo',price:'22',allergen:'nessuno',star:true},
  {cat:'Dolci',name:'Tiramisù',price:'7',allergen:'latte, uova',star:false},
 ];
 function dishRow(d,i){
@@ -238,7 +238,7 @@ function dishRow(d,i){
   <input class="d-cat" value="${esc(d.cat)}" placeholder="Categoria" aria-label="Categoria">
   <input class="d-price" type="number" min="0" step="0.5" value="${esc(d.price)}" aria-label="Prezzo €">
   <button type="button" class="del" data-del="${i}" title="Elimina">✕</button>
-  <input class="d-allergen" value="${esc(d.allergen)}" placeholder="Allergeni (es. glutine)" style="grid-column:1/3" aria-label="Allergeni">
+  <input class="d-allergen" value="${esc(d.allergen)}" placeholder="Allergeni obbligatori: es. glutine oppure nessuno" style="grid-column:1/3" aria-label="Allergeni">
   <label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" class="d-star" style="width:auto" ${d.star?'checked':''}> ★ evidenza</label>
  </div>`;
 }
@@ -254,6 +254,10 @@ function bindRows(){
  document.querySelectorAll('.menu-row input').forEach(el=>el.addEventListener('input',()=>{invalidateAllergy();readRows();render();}));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{invalidateAllergy();readRows();dishes.splice(+b.dataset.del,1);renderRows();render();});
 }
+let logoData='',logoFileName='';
+const clampInt=(v,min,max,fallback)=>{const n=parseInt(v,10);return Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;};
+const normalizedTables=()=>clampInt($('nTables').value,1,40,1);
+const normalizedSeats=()=>clampInt($('seats').value,1,12,4);
 function render(){
  const app=$('app');
  app.style.setProperty('--p',$('cPrimary').value);
@@ -265,7 +269,8 @@ function render(){
  $('pName').textContent=$('name').value||'Il tuo ristorante';
  $('pSlogan').textContent=$('slogan').value;
  $('pCity').textContent=$('city').value||'—';
- $('pLogo').textContent=($('logo').value||($('name').value||'D')[0]||'D').toUpperCase();
+ if(logoData){$('pLogo').innerHTML='<img alt="Logo ristorante" src="'+logoData+'">';}else{$('pLogo').textContent=($('logo').value||($('name').value||'D')[0]||'D').toUpperCase();}
+ const arabic=$('langs').value.includes('العربية');$('app').dir=arabic?'rtl':'ltr';$('app').lang=arabic?'ar':'it';
  $('pLunch').textContent=$('lunch').value;$('pDinner').textContent=$('dinner').value;
  $('pClosed').textContent=$('closed').value;$('pLead').textContent=$('lead').value||'—';
  // menu grouped by category, in order of first appearance
@@ -273,30 +278,35 @@ function render(){
  $('pMenu').innerHTML=cats.map(c=>`<h3 class="cat">${esc(c)}</h3>`+
   dishes.filter(d=>d.cat===c&&d.name.trim()).map(d=>`<div class="dish"><div><b>${esc(d.name)}</b>${d.star?'<span class="star">★ Consigliato</span>':''}${d.allergen?`<small>Allergeni: ${esc(d.allergen)}</small>`:''}</div><span class="price-tag">${esc(d.price||'0')} €</span></div>`).join('')
  ).join('')||'<p>Nessun piatto ancora.</p>';
- const n=Math.max(1,Math.min(40,+$('nTables').value||1)),seats=$('seats').value||4;
+ const n=normalizedTables(),seats=normalizedSeats();
  $('pTables').innerHTML=Array.from({length:n},(_,i)=>`<div class="tbl">T${i+1}<small>${esc(seats)} posti</small></div>`).join('');
  const first=dishes.find(d=>d.name.trim());
  const line=first?`2× ${esc(first.name)} · Totale stimato ${(2*(+first.price||0)).toFixed(2).replace('.',',')} €`:'Nessun piatto scelto';
  $('pOwnerDish').innerHTML=line;$('pKitchenDish').innerHTML=line;
+ const allergy=first&&first.allergen.trim()&&first.allergen.trim().toLowerCase()!=='nessuno'?`Allergie: ${esc(first.allergen.trim())}`:'Allergie: nessuna dichiarata per il piatto di esempio';
+ $('pOwnerAllergy').textContent=allergy;$('pKitchenAllergy').textContent='⚠️ '+allergy;
+ const sampleTable='T'+Math.min(2,n),samplePeople=Math.min(4,seats);
+ $('pOwnerSample').textContent=`${samplePeople} persone · Tavolo ${sampleTable} · Arrivo 20:00`;
+ $('pKitchenSample').textContent=`Tavolo ${sampleTable} · ${samplePeople} persone`;
 }
-['name','slogan','city','logo','cPrimary','cAccent','cBg','cText','radius','lunch','dinner','closed','lead','nTables','seats']
+['name','slogan','city','logo','langs','cPrimary','cAccent','cBg','cText','radius','lunch','dinner','closed','lead','nTables','seats']
  .forEach(id=>$(id).addEventListener('input',render));
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));b.classList.add('active');
  $('cPrimary').value=b.dataset.p;$('cAccent').value=b.dataset.a;$('cBg').value=b.dataset.bg;$('cText').value=b.dataset.tx;render();});
-$('addDish').onclick=()=>{invalidateAllergy();readRows();dishes.push({cat:'Menu',name:'Nuovo piatto',price:'10',allergen:'',star:false});renderRows();render();};
+$('addDish').onclick=()=>{invalidateAllergy();readRows();dishes.push({cat:'Menu',name:'Nuovo piatto',price:'10',allergen:'nessuno',star:false});renderRows();render();};
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+t.dataset.view));});
 function config(){readRows();return{
  prodotto:'Dino Italiano Prenotazioni — configurazione versione completa',
  ordine:$('order').value,
- ristorante:{nome:$('name').value,slogan:$('slogan').value,citta:$('city').value,logo:$('logo').value,
+ ristorante:{nome:$('name').value,slogan:$('slogan').value,citta:$('city').value,logo:$('logo').value,logo_file:logoFileName||null,logo_data_url:logoData||null,
   referente:$('contact').value,email:$('email').value,telefono:$('phone').value},
  aspetto:{colore_primario:$('cPrimary').value,colore_accento:$('cAccent').value,sfondo:$('cBg').value,
   testo:$('cText').value,angoli_px:+$('radius').value,stile:$('style').value,lingue:$('langs').value},
  menu:dishes.filter(d=>d.name.trim()),
- sala:{tavoli:+$('nTables').value,posti_per_tavolo:+$('seats').value},
+ sala:{tavoli:normalizedTables(),posti_per_tavolo:normalizedSeats()},
  orari:{pranzo:$('lunch').value,cena:$('dinner').value,chiusura:$('closed').value,anticipo_minimo:$('lead').value},
  funzioni:[...document.querySelectorAll('.feat:checked')].map(x=>x.value),
  modifiche_libere:$('notes').value,
@@ -316,21 +326,33 @@ Orari: pranzo ${c.orari.pranzo} · cena ${c.orari.cena} · chiuso ${c.orari.chiu
 Funzioni: ${c.funzioni.join('; ')}
 Modifiche libere: ${c.modifiche_libere||'—'}
 Dichiarazione allergeni: ${c.dichiarazione_allergeni}\n${c.prezzi} · ${c.privacy}`;}
+function validateConfig(requireConsent){
+ readRows();
+ if(!$('name').value.trim()||!$('contact').value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('email').value.trim()))return'Compila nome ristorante, referente ed email valida.';
+ const valid=dishes.filter(d=>d.name.trim());
+ if(!valid.length)return'Aggiungi almeno un piatto al menu.';
+ if(valid.some(d=>!d.cat.trim()||!Number.isFinite(+d.price)||+d.price<0))return'Ogni piatto deve avere categoria e prezzo valido (0 o superiore).';
+ if(valid.some(d=>!d.allergen.trim()))return'Per ogni piatto dichiara gli allergeni oppure scrivi “nessuno”: il campo non può restare vuoto.';
+ if(!$('allergyDeclaration').checked)return'Ricontrolla gli allergeni di ogni piatto e conferma la dichiarazione.';
+ if(requireConsent&&!$('consent').checked)return'Conferma la casella finale per inviare.';
+ return'';
+}
+function showError(msg){const err=$('err');err.textContent=msg;err.style.display=msg?'block':'none';return !msg;}
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>1024*1024){showError('Logo non valido: usa PNG, JPG o WebP fino a 1 MB.');e.target.value='';return;}
+ const r=new FileReader();r.onload=()=>{logoData=r.result;logoFileName=f.name;showError('');render();};r.readAsDataURL(f);});
 $('download').onclick=()=>{
- if(!$('allergyDeclaration').checked){const err=$('err');err.textContent='Ricontrolla gli allergeni di ogni piatto e conferma la dichiarazione prima di scaricare.';err.style.display='block';$('allergyDeclaration').focus();return;}
+ if(!showError(validateConfig(false)))return;
  const blob=new Blob([JSON.stringify(config(),null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download='configurazione-'+($('name').value||'ristorante').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.json';a.click();};
 $('cfg').addEventListener('submit',e=>{e.preventDefault();
  const err=$('err');err.style.display='none';
- if(!$('name').value.trim()||!$('contact').value.trim()||!$('email').value.includes('@')){
-  err.textContent='Compila nome ristorante, referente ed email valida.';err.style.display='block';return;}
- if(!dishes.some(d=>d.name.trim())){err.textContent='Aggiungi almeno un piatto al menu.';err.style.display='block';return;}
- if(!$('allergyDeclaration').checked){err.textContent='Ricontrolla gli allergeni di ogni piatto e conferma la dichiarazione prima di inviare.';err.style.display='block';$('allergyDeclaration').focus();return;}
- if(!$('consent').checked){err.textContent='Conferma la casella finale per inviare.';err.style.display='block';return;}
+ if(!showError(validateConfig(true)))return;
  const txt=summary(config());const out=$('summary');out.style.display='block';out.textContent=txt;
  location.href='mailto:dinodak@muse.ai?subject='+encodeURIComponent('Configurazione finale — '+$('name').value)+'&body='+encodeURIComponent(txt);});
 $('allergyDeclaration').addEventListener('change',e=>{if(e.target.checked)$('allergyWarning').style.display='none';});
+['nTables','seats'].forEach(id=>$(id).addEventListener('change',()=>{$(id).value=id==='nTables'?normalizedTables():normalizedSeats();render();}));
 renderRows();render();
 </script>
 </body>
